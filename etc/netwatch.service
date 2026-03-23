@@ -1,0 +1,23 @@
+[Unit]
+Description=netwatch - Passive Network Anomaly Monitor
+After=network.target
+Documentation=https://github.com/example/netwatch
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/netwatch --config /etc/netwatch/config.yaml
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+
+User=netwatch
+Group=netwatch
+AmbientCapabilities=CAP_NET_RAW
+CapabilityBoundingSet=CAP_NET_RAW
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/etc/netwatch
+
+[Install]
+WantedBy=multi-user.target

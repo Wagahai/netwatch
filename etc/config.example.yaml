@@ -1,0 +1,65 @@
+# /etc/netwatch/config.yaml
+# netwatch - Passive Network Anomaly Monitor
+
+log_stdout: false
+alert_cooldown: 300s
+
+interfaces:
+  - name: "eth0"
+    bpf_filter: "tcp"   # optional; see README — requires libpcap for kernel BPF
+    snaplen: 128         # only capture headers, not payload
+  # - name: "ens192"
+  #   bpf_filter: ""
+  #   snaplen: 128
+
+detectors:
+  tcp_handshake:
+    enabled: true
+    threshold: 1000ms
+    syn_timeout: 5000ms
+    # Optional: only track handshakes to these destinations
+    # filter_destinations:
+    #   - "10.0.0.0/24"
+    #   - "192.168.1.100:443"
+    cooldown: 300s
+
+  tcp_retransmission:
+    enabled: true
+    per_flow_threshold: 5
+    window: 60s
+    aggregate_pct_threshold: 5.0
+    cooldown: 300s
+
+  rst_flood:
+    enabled: true
+    rst_threshold: 50
+    window: 60s
+    cooldown: 300s
+
+  half_open:
+    enabled: true
+    halfopen_threshold: 20
+    ack_timeout: 5000ms
+    cooldown: 300s
+
+  packet_anomaly:
+    enabled: true
+    detect_invalid_flags: true
+    detect_zero_ttl: true
+    detect_fragmentation: true
+    fragment_threshold: 100
+    fragment_window: 60s
+    cooldown: 600s
+
+flow_tracking:
+  max_flows_per_interface: 100000
+  flow_max_age: 120s
+  cleanup_interval: 30s
+
+webhooks:
+  - url: "http://n8n.local:5678/webhook/netwatch"
+    timeout: 5s
+    retries: 1
+  # - url: "https://hooks.example.com/netwatch"
+  #   timeout: 5s
+  #   retries: 2
